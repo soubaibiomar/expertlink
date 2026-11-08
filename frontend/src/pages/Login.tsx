@@ -8,8 +8,6 @@ import VisibilityIcon from '@mui/icons-material/Visibility';
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 import EmailIcon from '@mui/icons-material/Email';
 import LockIcon from '@mui/icons-material/Lock';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-
 // Pre-defined users
 const USERS = [
     { email: 'admin@nexora.com', password: 'admin123', username: 'admin', fullName: 'Admin User', role: 'Administrator' },

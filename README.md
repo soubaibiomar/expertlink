@@ -175,6 +175,10 @@ docker run -d --name neo4j \
 1. Download Neo4j from [neo4j.com/download](https://neo4j.com/download)
 2. Install and start the service
 3. Use a unique local password and match it in the backend configuration.
+
+### 3. Backend Setup
+
+```bash
 cd backend
 
 # Create virtual environment

@@ -27,11 +27,15 @@
 - [Neo4j Query Examples](#-neo4j-query-examples)
 - [Project Structure](#-project-structure)
 - [Data Model](#-data-model)
-- [Screenshots](#-screenshots)
+- [Interface walkthrough](#interface-walkthrough)
 - [Contributing](#-contributing)
 - [License](#-license)
 
 ## 🔍 Overview
+
+ExpertLink is an academic knowledge-discovery prototype. Omar Soubaibi’s visible repository commit records a navigation update. See [the architecture notes](PROJECT_ARCHITECTURE.md) for the data model and service boundaries.
+
+For a local check, run `npm ci && npm run build` in `frontend/` and `python -m pytest tests/ -v` in `backend/` after installing its test dependencies and configuring a disposable Neo4j instance.
 
 ExpertLink is a comprehensive knowledge management platform designed to help organizations:
 
@@ -161,20 +165,16 @@ cd expertlink-main
 **Option A: Using Docker (Recommended)**
 ```bash
 docker run -d --name neo4j \
-  -p 7474:7474 -p 7687:7687 \
-  -e NEO4J_AUTH=neo4j/password \
+  -p 127.0.0.1:7474:7474 -p 127.0.0.1:7687:7687 \
+  -e NEO4J_AUTH="neo4j/${NEO4J_PASSWORD:?set a local Neo4j password}" \
   -e NEO4J_PLUGINS='["apoc"]' \
-  neo4j:latest
+  neo4j:5
 ```
 
 **Option B: Local Installation**
 1. Download Neo4j from [neo4j.com/download](https://neo4j.com/download)
 2. Install and start the service
-3. Set password to `password` (or update `.env`)
-
-### 3. Backend Setup
-
-```bash
+3. Use a unique local password and match it in the backend configuration.
 cd backend
 
 # Create virtual environment
@@ -200,7 +200,7 @@ python scripts/import_data.py
 uvicorn app.main:app --reload --port 8000
 ```
 
-### 5. Environment Variables
+### 4. Environment Variables
 
 Create a `.env` file in the `backend/` directory with the following variables:
 
@@ -208,10 +208,10 @@ Create a `.env` file in the `backend/` directory with the following variables:
 # Neo4j Database Configuration
 NEO4J_URI=bolt://localhost:7687
 NEO4J_USER=neo4j
-NEO4J_PASSWORD=password
+NEO4J_PASSWORD=<unique-local-neo4j-password>
 
 # JWT Authentication
-SECRET_KEY=your-secret-key-here
+SECRET_KEY=<unique-local-signing-key>
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=30
 
@@ -220,14 +220,11 @@ DEBUG=true
 CORS_ORIGINS=http://localhost:5173
 ```
 
-### 6. Default Test Credentials
+### 5. Local authentication limits
 
-| Username | Password | Role | Description |
-|----------|----------|------|-------------|
-| `admin` | `password` | Administrator | Full access to all features |
-| `user` | `password` | User | Standard user access |
+The backend seeds built-in development accounts and has a fallback JWT signing key. Keep the app on an isolated development machine. Set a unique signing key and Neo4j password for local testing. Remove built-in accounts and enforce required secrets before any shared deployment.
 
-### 7. Frontend Setup
+### 6. Frontend Setup
 
 ```bash
 cd frontend
@@ -239,7 +236,7 @@ npm install
 npm run dev
 ```
 
-### 8. Access the Application
+### 7. Access the Application
 
 | Service | URL |
 |---------|-----|
@@ -253,13 +250,10 @@ npm run dev
 ### Authentication
 
 ```bash
-# Login
-POST /api/auth/login
-Content-Type: application/json
-{
-  "username": "admin",
-  "password": "password"
-}
+# Use form-encoded credentials for a local test account.
+curl -X POST http://localhost:8000/api/auth/login \
+  --data-urlencode "username=${LOCAL_USERNAME}" \
+  --data-urlencode "password=${LOCAL_PASSWORD}"
 ```
 
 ### Experts API
@@ -455,37 +449,25 @@ Relationships:
   (Project)-[:REQUIRES]->(Skill)
 ```
 
-## 🖼️ Screenshots
+## Interface walkthrough
 
 ### Login Page
 Secure authentication interface with modern design.
 
-![Login Page](rapport/images/login_page.png)
-
 ### Dashboard
 Analytics overview with skill distribution charts, top experts, and key metrics.
-
-![Dashboard](rapport/images/dashboard.png)
 
 ### Expert Search
 Advanced filtering and search capabilities for finding the right experts by skills, department, and experience level.
 
-![Expert Search](rapport/images/expert_search.png)
-
 ### Document Search
 Full-text search across organizational documents with category filtering and relevance scoring.
-
-![Document Search](rapport/images/document_search.png)
 
 ### 3D Knowledge Graph
 Interactive 3D visualization of the entire knowledge network showing relationships between experts, skills, documents, and projects.
 
-![Knowledge Graph](rapport/images/graph_visualization.png)
-
 ### Learning Paths
 Personalized recommendations for skill development with progress tracking and resource suggestions.
-
-![Learning Paths](rapport/images/learning_path.png)
 
 ## 🤝 Contributing
 
@@ -507,7 +489,7 @@ Contributions are welcome! Please follow these steps:
 
 ## 📝 License
 
-MIT License - Université 2025/2026
+Academic project, 2025–2026. This checkout does not include a license file. Confirm reuse terms with the authors before redistribution.
 
 ---
 
